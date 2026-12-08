@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}{{ object.nombre }} · TecnoTrack Pro{% endblock %}
+{% block contenido %}
+<section class="page-header">
+  <div>
+    <h1>{{ object.nombre }}</h1>
+    <p>Ficha del cliente y listado de equipos asociados.</p>
+  </div>
+  <div class="page-actions">{% if user.puede_registrar %}<a class="btn sec" href="{% url 'cliente_editar' object.pk %}">Editar cliente</a>{% endif %}</div>
+</section>
+
+<section class="card full">
+  <div class="kv-grid">
+    <div class="kv-item"><strong>CI o NIT</strong>{{ object.ci }}</div>
+    <div class="kv-item"><strong>Teléfono</strong>{{ object.telefono }}</div>
+    <div class="kv-item"><strong>Correo</strong>{{ object.email|default:'—' }}</div>
+    <div class="kv-item"><strong>Dirección</strong>{{ object.direccion|default:'—' }}</div>
+  </div>
+</section>
+
+<section class="page-header" style="margin-top:18px">
+  <div>
+    <h1 style="font-size:26px;margin-bottom:0">Equipos registrados</h1>
+    <p>Listado de equipos vinculados a este cliente.</p>
+  </div>
+  <div class="page-actions">{% if user.puede_registrar %}<a class="btn" href="{% url 'equipo_crear' object.pk %}">Agregar equipo</a>{% endif %}</div>
+</section>
+
+<section class="card table-card full">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tipo</th><th>Marca</th><th>Modelo</th><th>N.º de serie</th><th>Acción</th></tr></thead>
+      <tbody>
+      {% for e in object.equipos.all %}
+      <tr><td>{{ e.get_tipo_display }}</td><td>{{ e.marca }}</td><td>{{ e.modelo }}</td><td>{{ e.numero_serie|default:'—' }}</td><td>{% if user.puede_registrar %}<a href="{% url 'equipo_editar' e.pk %}">Editar</a>{% else %}—{% endif %}</td></tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty">Este cliente aún no tiene equipos registrados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<p><a href="{% url 'cliente_lista' %}">← Volver a la lista</a></p>
+{% endblock %}

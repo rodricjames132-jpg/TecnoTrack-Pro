@@ -1,0 +1,9 @@
+# Manual de usuario
+## Administrador
+Ingrese con su cuenta. En Usuarios cree cuentas y seleccione el rol; deshabilite cuentas cuando corresponda. En Clientes y equipos registre al cliente (CI/NIT, nombre, teléfono) y después su equipo (tipo, marca, modelo, serie y accesorios). En Órdenes seleccione cliente, equipo, técnico, fecha, falla y observaciones. Guarde. El número visible identifica la orden y el estado inicial es Recibido.
+## Técnico
+Ingrese con su cuenta. Consulte sus órdenes. También puede registrar clientes y equipos y crear órdenes asignadas a sí mismo. Abra una orden y agregue el diagnóstico, pruebas y acciones. Use Actualizar estado para iniciar el diagnóstico y después pasar a reparación o espera. Indique el motivo de espera. En Agregar concepto elija repuesto o mano de obra e ingrese cantidad y costo unitario en Bs. El total suma los subtotales. Al concluir, registre Finalizado (requiere diagnóstico); al devolver el equipo, Entregado. No puede agregar datos técnicos a órdenes finalizadas ni entregadas.
+## Jefe de servicio
+Consulte clientes, equipos, órdenes, diagnósticos y costos sin modificarlos. Abra Reportes; seleccione fechas de recepción y estado, filtre y revise los totales. Los días hasta entrega son días calendario entre recepción y entrega registrada. Puede imprimir desde el navegador. En Historial busque marca, modelo, serie, cliente o ID y seleccione un equipo para revisar sus servicios. El administrador también accede a reportes; el técnico solo consulta historial de órdenes propias.
+## Seguridad y respaldo
+Cierre sesión después de trabajar. No comparta claves. Para respaldar SQLite, detenga el servidor y copie db.sqlite3 y el código/migraciones a una ubicación segura. Para restaurar, utilice una copia compatible del proyecto. No use las cuentas demo ni el servidor de desarrollo en producción.

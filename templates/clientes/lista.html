@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Clientes y equipos · TecnoTrack Pro{% endblock %}
+{% block contenido %}
+<section class="page-header">
+  <div>
+    <h1>Clientes y equipos</h1>
+    <p>Registre la información de clientes y los equipos ingresados al servicio técnico.</p>
+  </div>
+  <div class="page-actions">{% if user.puede_registrar %}<a class="btn" href="{% url 'cliente_crear' %}">Nuevo cliente</a>{% endif %}</div>
+</section>
+
+<form class="toolbar" method="get" role="search">
+  <input id="q" name="q" value="{{ q }}" placeholder="Buscar por nombre, CI o teléfono">
+  <button class="btn sec" type="submit">Buscar</button>
+</form>
+
+<section class="card table-card full">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nombre</th><th>CI o NIT</th><th>Teléfono</th><th>Equipos</th><th>Acción</th></tr></thead>
+      <tbody>
+      {% for c in object_list %}
+      <tr>
+        <td><strong>{{ c.nombre }}</strong></td>
+        <td>{{ c.ci }}</td>
+        <td>{{ c.telefono }}</td>
+        <td>{{ c.equipos.count }}</td>
+        <td><a href="{{ c.get_absolute_url }}">Ver detalle</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty">No se encontraron clientes.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if is_paginated %}<p class="mut">{% if page_obj.has_previous %}<a href="?q={{ q|urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %} Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }} {% if page_obj.has_next %}<a href="?q={{ q|urlencode }}&page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

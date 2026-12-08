@@ -1,0 +1,57 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}TecnoTrack Pro{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'branding/app.css' %}">
+<link rel="icon" href="{% static 'branding/logo-tecnotrack-pro.png' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand-card">
+      <img src="{% static 'branding/logo-tecnotrack-pro.png' %}" alt="TecnoTrack Pro">
+      <div class="tagline">Sistema de gestión y seguimiento de servicios técnicos de reparación de computadoras.</div>
+    </div>
+
+    <nav class="nav-group" aria-label="Navegación principal">
+      <a class="nav-link{% if seccion == 'panel' %} active{% endif %}" href="{% url 'panel' %}"><span class="icon">⌂</span><span>Panel</span></a>
+      <a class="nav-link{% if seccion == 'clientes' %} active{% endif %}" href="{% url 'cliente_lista' %}"><span class="icon">👥</span><span>Clientes y equipos</span></a>
+      <a class="nav-link{% if seccion == 'ordenes' %} active{% endif %}" href="{% url 'orden_lista' %}"><span class="icon">🛠</span><span>Órdenes de servicio</span></a>
+      <a class="nav-link{% if seccion == 'historial' %} active{% endif %}" href="{% url 'historial' %}"><span class="icon">🕘</span><span>Historial de equipos</span></a>
+      {% if user.rol != 'TECNICO' %}<a class="nav-link{% if seccion == 'reportes' %} active{% endif %}" href="{% url 'reportes' %}"><span class="icon">📊</span><span>Reportes</span></a>{% endif %}
+      {% if user.es_administrador %}<a class="nav-link{% if seccion == 'usuarios' %} active{% endif %}" href="{% url 'usuario_lista' %}"><span class="icon">⚙</span><span>Usuarios</span></a>{% endif %}
+    </nav>
+
+    <div class="nav-spacer"></div>
+    <form class="logout-form" method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button class="btn ghost" type="submit">Cerrar sesión</button>
+    </form>
+  </aside>
+
+  <main class="main-wrap">
+    <div class="topbar">
+      <h1>TecnoTrack Pro · Gestión de Servicios Técnicos</h1>
+      <div class="user-chip">
+        <div class="user-avatar">{{ user.get_full_name|default:user.username|slice:':1'|upper }}</div>
+        <div class="user-meta">
+          <strong>{{ user.get_full_name|default:user.username }}</strong>
+          <span>{{ user.get_rol_display }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% for m in messages %}<div class="msg" role="status">{{ m }}</div>{% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% else %}
+<main class="auth-shell">{% block publico %}{% endblock %}</main>
+{% endif %}
+</body>
+</html>

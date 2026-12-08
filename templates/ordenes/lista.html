@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block titulo %}Órdenes de servicio · TecnoTrack Pro{% endblock %}
+{% block contenido %}
+<section class="page-header">
+  <div>
+    <h1>Órdenes de servicio</h1>
+    <p>Consulte, filtre y administre las órdenes registradas en el sistema.</p>
+  </div>
+  <div class="page-actions">{% if user.puede_registrar %}<a class="btn" href="{% url 'orden_crear' %}">Nueva orden</a>{% endif %}</div>
+</section>
+
+<form method="get" class="toolbar">
+  <input name="q" value="{{ q }}" placeholder="Buscar orden, cliente o equipo" aria-label="Buscar">
+  <select name="estado" aria-label="Estado"><option value="">Todos los estados</option>{% for valor,nombre in estados %}<option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">Buscar</button>
+  <a class="btn sec" href="{% url 'orden_lista' %}">Limpiar</a>
+</form>
+
+<section class="card table-card full">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Orden</th><th>Cliente</th><th>Equipo</th><th>Recepción</th><th>Técnico</th><th>Estado</th></tr></thead>
+      <tbody>
+        {% for orden in object_list %}
+        <tr>
+          <td><a href="{{ orden.get_absolute_url }}"><strong>{{ orden.numero_visible }}</strong></a></td>
+          <td>{{ orden.cliente.nombre }}</td>
+          <td>{{ orden.equipo }}</td>
+          <td>{{ orden.fecha_recepcion|date:'d/m/Y' }}</td>
+          <td>{{ orden.tecnico.get_full_name|default:orden.tecnico.username }}</td>
+          <td>{{ orden.get_estado_display }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty">No se encontraron órdenes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% if is_paginated %}<div class="mut">{% if page_obj.has_previous %}<a href="?q={{ q|urlencode }}&estado={{ estado|urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %} Página {{ page_obj.number }} de {{ paginator.num_pages }} {% if page_obj.has_next %}<a href="?q={{ q|urlencode }}&estado={{ estado|urlencode }}&page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}</div>{% endif %}
+{% endblock %}

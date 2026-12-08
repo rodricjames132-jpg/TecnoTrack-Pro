@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}Panel principal · TecnoTrack Pro{% endblock %}
+{% block contenido %}
+<section class="page-header">
+  <div>
+    <h1>Panel principal</h1>
+    <p>Vista general del estado del taller y de las órdenes registradas en el sistema.</p>
+  </div>
+</section>
+
+<section class="card hero full">
+  <div>
+    <div class="card-header" style="margin-bottom:10px">
+      <div>
+        <h2>Bienvenido, {{ user.get_full_name|default:user.username }}</h2>
+        <p>Administre de forma eficiente clientes, equipos, órdenes de reparación y el seguimiento técnico diario.</p>
+      </div>
+    </div>
+    <div class="inline-actions">
+      {% if user.es_administrador %}<a class="btn" href="{% url 'usuario_lista' %}">Gestionar usuarios</a>{% endif %}
+      {% if user.puede_registrar %}<a class="btn sec" href="{% url 'orden_crear' %}">Nueva orden</a>{% endif %}
+    </div>
+  </div>
+  <div class="hero-figure">
+    <div class="screen"><span class="tool">🛠️</span></div>
+    <div class="badge">Sistema activo y operativo</div>
+  </div>
+</section>
+
+<section class="grid-metrics">
+  {% for nombre,total in metricas %}
+  <div class="metric-card">
+    <div class="icon" style="background:{% if nombre == 'Total' %}#dff5ea{% elif nombre == 'Recibido' %}#e8f2ff{% elif nombre == 'En diagnóstico' %}#fff0cb{% elif nombre == 'En reparación' %}#e4f1ff{% elif nombre == 'En espera' %}#eee7ff{% else %}#e8f7ef{% endif %};">{% if nombre == 'Total' %}📋{% elif nombre == 'Recibido' %}📥{% elif nombre == 'En diagnóstico' %}⚙{% elif nombre == 'En reparación' %}🔧{% elif nombre == 'En espera' %}⏳{% elif nombre == 'Finalizado' %}✅{% else %}🚚{% endif %}</div>
+    <strong>{{ total }}</strong>
+    <span>{{ nombre }}</span>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="card table-card full">
+  <div class="table-head">
+    <h2>Órdenes recientes</h2>
+    <a href="{% url 'orden_lista' %}">Ver todas</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>N.º Orden</th><th>Cliente / Equipo</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        {% for o in recientes %}
+        <tr>
+          <td><a href="{{ o.get_absolute_url }}"><strong>{{ o.numero_visible }}</strong></a></td>
+          <td>{{ o.cliente.nombre }}<div class="mut small">{{ o.equipo }}</div></td>
+          <td>{{ o.get_estado_display }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="empty">Todavía no hay órdenes disponibles.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

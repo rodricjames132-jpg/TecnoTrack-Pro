@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Ingresar · TecnoTrack Pro{% endblock %}
+{% block publico %}
+<div class="auth-card">
+  <section class="auth-brand">
+    <img class="brand-logo" src="{% static 'branding/logo-tecnotrack-pro.png' %}" alt="TecnoTrack Pro">
+    <h2>Gestión de Servicios Técnicos</h2>
+    <p>Controla clientes, equipos, órdenes, diagnósticos, costos y reportes desde una sola plataforma.</p>
+  </section>
+  <section class="auth-form">
+    <h1>Iniciar sesión</h1>
+    <p class="intro">Ingrese con su cuenta. Verá las opciones correspondientes a su rol dentro del sistema.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="err" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+      <div class="field"><label for="{{ form.username.id_for_label }}">Usuario</label>{{ form.username }}</div>
+      <div class="field"><label for="{{ form.password.id_for_label }}">Contraseña</label>{{ form.password }}</div>
+      <div class="auth-actions">
+        <button class="btn" type="submit">Ingresar</button>
+      </div>
+    </form>
+    <p class="muted">Si la cuenta está deshabilitada, el acceso se rechaza.</p>
+  </section>
+</div>
+{% endblock %}

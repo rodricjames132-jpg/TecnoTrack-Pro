@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}Historial de equipos · TecnoTrack Pro{% endblock %}
+{% block contenido %}
+<section class="page-header">
+  <div>
+    <h1>Historial de equipos</h1>
+    <p>Consulte los servicios previos realizados a cada equipo registrado.</p>
+  </div>
+</section>
+<form class="toolbar" method="get"><input name="q" value="{{ q }}" placeholder="Marca, modelo, serie, cliente o ID"><button class="btn">Buscar</button></form>
+<section class="card full"><div class="card-header"><div><h2>Equipos encontrados</h2><p>Seleccione un equipo para ver su historial completo.</p></div></div>{% for e in equipos %}<div class="listing-item"><a href="?equipo={{ e.pk }}">#{{ e.pk }} · {{ e }} · {{ e.cliente }} · {{ e.numero_serie|default:'Sin serie' }}</a></div>{% empty %}<div class="empty">No se encontraron equipos.</div>{% endfor %}<p class="mut">Se muestran hasta 100 resultados. Refine la búsqueda si es necesario.</p></section>
+{% if equipo %}<section class="card full"><div class="card-header"><div><h2>Servicios de {{ equipo }}</h2><p>Detalle de órdenes asociadas a este equipo.</p></div></div>{% for o in ordenes %}<div class="listing-item"><a href="{{ o.get_absolute_url }}"><strong>{{ o.numero_visible }}</strong></a> · {{ o.fecha_recepcion }} · {{ o.get_estado_display }}<p>{{ o.falla }}</p>{% for d in o.diagnosticos.all %}<p><strong>Diagnóstico:</strong> {{ d.diagnostico }}</p>{% endfor %}<p><strong>Total:</strong> Bs {{ o.total|floatformat:2 }}</p></div>{% empty %}<div class="empty">Sin servicios registrados.</div>{% endfor %}</section>{% endif %}
+{% endblock %}

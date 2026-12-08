@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titulo %}Acceso denegado · TecnoTrack Pro{% endblock %}
+{% block contenido %}
+<section class="page-header"><div><h1>Acceso denegado</h1><p>Su rol no tiene permiso para ingresar a esta función.</p></div></section>
+<section class="card"><p>Si considera que esto es un error, inicie sesión con una cuenta autorizada o comuníquese con el administrador del sistema.</p><div class="inline-actions"><a class="btn" href="{% url 'panel' %}">Volver al panel</a></div></section>
+{% endblock %}

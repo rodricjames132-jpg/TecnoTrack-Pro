@@ -1,0 +1,44 @@
+# Entorno virtual
+.venv/
+venv/
+env/
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Base de datos
+*.sqlite3
+*.sqlite3-*
+*.db
+
+# Seguridad
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+cypress.env.json
+
+# Cobertura de pruebas
+.coverage
+.coverage.*
+coverage.json
+htmlcov/
+
+# Archivos innecesarios
+node_modules/
+*.log
+*.zip
+*.bak
+media/
+staticfiles/
+
+# Editores
+.vscode/
+.idea/
+
+# Sistema operativo
+Thumbs.db
+.DS_Store

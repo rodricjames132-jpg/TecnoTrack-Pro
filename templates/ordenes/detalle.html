@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ object.numero_visible }} · TecnoTrack Pro{% endblock %}
+{% block contenido %}
+<section class="page-header">
+  <div>
+    <h1>Orden {{ object.numero_visible }}</h1>
+    <p>Información completa del servicio técnico y seguimiento de la reparación.</p>
+  </div>
+  <div class="page-actions"><a class="btn sec" href="{% url 'orden_lista' %}">Volver a órdenes</a></div>
+</section>
+
+<section class="card full">
+  <div class="stateline"><span class="badge {% if object.estado == 'RECIBIDO' %}recibido{% elif object.estado == 'DIAGNOSTICO' %}diagnostico{% elif object.estado == 'REPARACION' %}reparacion{% elif object.estado == 'ESPERA' %}espera{% elif object.estado == 'FINALIZADO' %}finalizado{% else %}entregado{% endif %}">{{ object.get_estado_display }}</span></div>
+  <div class="kv-grid" style="margin-top:16px">
+    <div class="kv-item"><strong>Cliente</strong>{{ object.cliente }}</div>
+    <div class="kv-item"><strong>Equipo</strong>{{ object.equipo }}</div>
+    <div class="kv-item"><strong>Serie</strong>{{ object.equipo.numero_serie|default:'Sin registrar' }}</div>
+    <div class="kv-item"><strong>Técnico</strong>{{ object.tecnico }}</div>
+    <div class="kv-item"><strong>Fecha de recepción</strong>{{ object.fecha_recepcion|date:'d/m/Y' }}</div>
+    <div class="kv-item"><strong>Accesorios</strong>{{ object.equipo.accesorios|default:'Sin registrar' }}</div>
+  </div>
+  <div class="kv-item" style="margin-top:14px"><strong>Falla reportada</strong>{{ object.falla|linebreaksbr }}</div>
+  <div class="kv-item" style="margin-top:14px"><strong>Observaciones</strong>{{ object.observaciones|default:'Sin observaciones'|linebreaksbr }}</div>
+  <p class="mut small">Registrado por {{ object.registrado_por }} · {{ object.creado|date:'d/m/Y H:i' }}</p>
+</section>
+
+<div class="detail-stack">
+  <section class="card full">
+    <div class="card-header">
+      <div><h2>Diagnósticos y acciones</h2><p>Registro técnico del proceso de revisión y reparación.</p></div>
+      {% if puede_operar and object.estado != 'FINALIZADO' and object.estado != 'ENTREGADO' %}<a class="btn" href="{% url 'orden_operacion' object.pk 'diagnostico' %}">Agregar diagnóstico</a>{% endif %}
+    </div>
+    <div class="listing">
+      {% for d in object.diagnosticos.all %}
+      <div class="listing-item"><div class="mut small">{{ d.fecha|date:'d/m/Y H:i' }} · {{ d.autor }}</div><p><strong>Diagnóstico</strong><br>{{ d.diagnostico|linebreaksbr }}</p><p><strong>Pruebas realizadas</strong><br>{{ d.pruebas|linebreaksbr }}</p><p><strong>Acciones</strong><br>{{ d.acciones|linebreaksbr }}</p></div>
+      {% empty %}<div class="empty">Sin diagnósticos registrados.</div>{% endfor %}
+    </div>
+  </section>
+
+  <section class="card full">
+    <div class="card-header">
+      <div><h2>Repuestos y costos</h2><p>Control de conceptos, materiales y mano de obra.</p></div>
+      {% if puede_operar and object.estado != 'FINALIZADO' and object.estado != 'ENTREGADO' %}<a class="btn" href="{% url 'orden_operacion' object.pk 'costo' %}">Agregar concepto</a>{% endif %}
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Descripción</th><th>Cantidad</th><th>Unitario (Bs)</th><th>Subtotal (Bs)</th></tr></thead><tbody>{% for c in object.costos.all %}<tr><td>{{ c.get_tipo_display }}</td><td>{{ c.descripcion }}</td><td>{{ c.cantidad }}</td><td>{{ c.costo_unitario|floatformat:2 }}</td><td>{{ c.subtotal|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="5" class="empty">Sin costos registrados.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="inline-actions"><span class="badge finalizado">Total Bs {{ total|floatformat:2 }}</span></div>
+  </section>
+
+  <section class="card full">
+    <div class="card-header">
+      <div><h2>Seguimiento de estados</h2><p>Historial cronológico del avance de la orden.</p></div>
+      {% if puede_operar and object.estado != 'ENTREGADO' %}<a class="btn" href="{% url 'orden_operacion' object.pk 'estado' %}">Actualizar estado</a>{% endif %}
+    </div>
+    <div class="listing">
+      <div class="listing-item"><strong>Recepción inicial</strong><div class="mut small">{{ object.creado|date:'d/m/Y H:i' }} · {{ object.registrado_por }}</div></div>
+      {% for c in object.cambios.all %}<div class="listing-item"><strong>{{ c.get_anterior_display|default:'Inicio' }} → {{ c.get_nuevo_display }}</strong><div class="mut small">{{ c.fecha|date:'d/m/Y H:i' }} · {{ c.autor }}</div><p>{{ c.observacion|linebreaksbr }}</p></div>{% empty %}<div class="empty">Sin cambios registrados.</div>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
